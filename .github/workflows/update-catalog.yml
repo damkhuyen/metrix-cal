@@ -1,0 +1,48 @@
+name: Update GRABB catalog
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update bundle
+        working-directory: 03_PWA_Source
+        run: |
+          python3 scripts/update_catalog.py \
+            --base data/grabb_v10_bundle.json \
+            --master ../01_Data_Master/GRABB_Electronic_Scale_Model_Master_V10_COMPLETE.json \
+            --source-manifest data/update_sources.json \
+            --out data/grabb_v10_bundle.json
+          python3 scripts/validate_catalog.py data/grabb_v10_bundle.json
+
+      - name: Package PWA
+        working-directory: 03_PWA_Source
+        run: |
+          mkdir -p ../02_Web_App_Offline
+          zip -qr ../02_Web_App_Offline/grabb-cal-pwa-v10.zip .
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 03_PWA_Source/data/grabb_v10_bundle.json 02_Web_App_Offline/grabb-cal-pwa-v10.zip
+          if git diff --cached --quiet; then
+            echo "No catalog changes"
+          else
+            git diff --cached --stat
+            git commit -m "Update GRABB catalog data"
+            git push
+          fi

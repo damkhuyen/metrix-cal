@@ -1,0 +1,46 @@
+{
+  "name": "GRABB Cal Pro V10 — Sổ Tay Hiệu Chuẩn Cân Điện Tử",
+  "short_name": "GRABB Cal Pro",
+  "description": "Tra cứu Offline 4.118 Model cân điện tử (121 hãng, 100% PDF), 315 SOP từng phím bấm, 30 Passcode, 22 Mã lỗi, Phím tiếng Trung và Tính quả chuẩn OIML.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2942",
+  "theme_color": "#0f2942",
+  "lang": "vi",
+  "categories": ["utilities", "productivity", "business"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tra cứu Model (4.118 SKU)",
+      "url": "./index.html#models"
+    },
+    {
+      "name": "Bộ 315 SOP Từng Phím",
+      "url": "./index.html#sops"
+    },
+    {
+      "name": "Tính Quả Chuẩn OIML",
+      "url": "./index.html#oiml"
+    }
+  ]
+}

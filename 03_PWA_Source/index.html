@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GRABB Cal Pro V10 — Tra cứu 4.118 Model Cân Điện Tử & 315 SOP Hiệu Chuẩn Từng Phím</title>
+  <meta name="description" content="Ứng dụng PWA tra cứu Offline cho kỹ thuật viên hiệu chuẩn cân điện tử: 4.118 model / 121 hãng (100% PDF & Specs), 315 SOP chi tiết từng phím bấm, 30 Passcode, 22 Mã lỗi, Phím tiếng Trung và Tính quả chuẩn OIML." />
+  <meta name="theme-color" content="#0f2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GRABB Cal Pro" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="./icons/icon.svg" alt="GRABB Cal Pro Logo" />
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">GRABB Cal Pro V10</h1>
+        <div class="brand-sub">4.118 Model • 121 Hãng • 315 SOP Từng Phím • 100% PDF Verified</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="offlineBadge" class="status-chip" title="Trạng thái lưu đệm Offline PWA">
+        <span class="status-dot"></span>
+        <span id="offlineLabel">Đang nạp...</span>
+      </div>
+      <button id="installBtn" class="icon-btn install-btn" style="display:none;" type="button" title="Cài đặt thành ứng dụng trên thiết bị">
+        + Cài App
+      </button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Chuyển giao diện sáng/tối" title="Chuyển chế độ Sáng / Tối">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- DESKTOP NAVIGATION TABS -->
+  <nav class="desktop-nav" aria-label="Điều hướng chính">
+    <button class="tab-btn active" data-tab="models" id="nav-models" type="button">
+      Tra cứu Model <span class="tab-badge" id="cnt-models">4.118</span>
+    </button>
+    <button class="tab-btn" data-tab="sops" id="nav-sops" type="button">
+      SOP Từng Phím <span class="tab-badge" id="cnt-sops">315</span>
+    </button>
+    <button class="tab-btn" data-tab="passcodes" id="nav-passcodes" type="button">
+      Passcode vào Cal <span class="tab-badge" id="cnt-passcodes">30</span>
+    </button>
+    <button class="tab-btn" data-tab="errors" id="nav-errors" type="button">
+      Mã Lỗi &amp; Sửa <span class="tab-badge" id="cnt-errors">22</span>
+    </button>
+    <button class="tab-btn" data-tab="chinese" id="nav-chinese" type="button">
+      Phím Trung &amp; Từ Điển <span class="tab-badge">46</span>
+    </button>
+    <button class="tab-btn" data-tab="oiml" id="nav-oiml" type="button">
+      Tính Quả OIML <span class="tab-badge">R76/R111</span>
+    </button>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="app-main">
+
+    <!-- VIEW 1: MODELS MASTER (4,118 SKUs) -->
+    <section id="view-models" class="view-panel active" aria-label="Tra cứu Model cân điện tử">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="modelSearch" class="search-input" type="search" placeholder="Tìm nhanh model, hãng, mã đặt hàng, SOP (VD: XK3190-A12, PX224, BCA224, ME204, CAS CL5200)..." autocomplete="off" />
+            <button id="modelSearchClear" class="clear-btn" type="button" aria-label="Xóa từ khóa">×</button>
+          </div>
+          <select id="makerFilter" class="select-ctrl" aria-label="Lọc theo hãng sản xuất">
+            <option value="">Tất cả 121 hãng</option>
+          </select>
+          <select id="catFilter" class="select-ctrl" aria-label="Lọc theo nhóm cân">
+            <option value="">Tất cả loại cân</option>
+            <option value="indicator">Đầu cân / Indicator / Terminal</option>
+            <option value="analytical">Cân phân tích / Vi lượng (0.1mg–0.001mg)</option>
+            <option value="precision">Cân kỹ thuật / Phòng lab (1mg–0.1g)</option>
+            <option value="industrial">Cân bàn / Cân sàn / Công nghiệp</option>
+            <option value="retail">Cân siêu thị / In mã vạch / Tính giá</option>
+            <option value="moisture">Cân sấy ẩm (Moisture Analyzer)</option>
+            <option value="crane">Cân treo / Lực kế (Crane / Force)</option>
+            <option value="medical">Cân y tế / Sức khỏe</option>
+            <option value="counting">Cân đếm (Counting Scale)</option>
+            <option value="pocket">Cân tiểu ly / Nhà bếp / Mini</option>
+          </select>
+        </div>
+        <div class="toolbar-row">
+          <div class="filter-pills">
+            <button class="pill active" data-tier="all" type="button">Tất cả (100% PDF)</button>
+            <button class="pill" data-tier="1A" type="button">Tier 1A • PDF chính hãng</button>
+            <button class="pill" data-tier="1B" type="button">Tier 1B • PDF bo mạch OEM</button>
+            <button class="pill" data-tier="fav" id="favFilterBtn" type="button">★ Đã lưu (<span id="favCount">0</span>)</button>
+          </div>
+          <div id="modelResultsMeta" class="results-meta">Đang tải...</div>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="list-pane">
+          <div id="modelList" class="list-scroll" role="listbox" aria-label="Danh sách model cân"></div>
+          <div id="modelLoadMoreWrap" class="load-more-wrap" style="display:none;">
+            <button id="modelLoadMoreBtn" class="btn btn-sm" type="button">Hiển thị thêm model</button>
+          </div>
+        </div>
+        <article id="modelDetail" class="detail-pane" aria-live="polite">
+          <div class="detail-empty">Chọn một model bên trái để xem thông số PDF chính hãng và quy trình hiệu chuẩn từng phím bấm.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 315 KEY-BY-KEY SOPS -->
+    <section id="view-sops" class="view-panel" aria-label="Bộ 315 SOP hiệu chuẩn chi tiết từng phím bấm">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="sopSearch" class="search-input" type="search" placeholder="Tìm SOP theo mã SOP-001, hãng, dòng máy, phím bấm (VD: Yaohua, IND570, 3658, Jumper)..." autocomplete="off" />
+            <button id="sopSearchClear" class="clear-btn" type="button" aria-label="Xóa từ khóa SOP">×</button>
+          </div>
+          <select id="sopMakerFilter" class="select-ctrl" aria-label="Lọc SOP theo hãng">
+            <option value="">Tất cả 121 hãng</option>
+          </select>
+          <div id="sopResultsMeta" class="results-meta">315 SOP</div>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="list-pane">
+          <div id="sopList" class="list-scroll" role="listbox" aria-label="Danh sách 315 SOP"></div>
+        </div>
+        <article id="sopDetail" class="detail-pane" aria-live="polite">
+          <div class="detail-empty">Chọn một quy trình SOP bên trái để mở hướng dẫn từng phím bấm &amp; checklist hiện trường.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 30 PASSCODES -->
+    <section id="view-passcodes" class="view-panel" aria-label="Bảng 30 mật khẩu và mã service vào Cal">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="passSearch" class="search-input" type="search" placeholder="Tìm nhanh mã mật khẩu (3658, 8518, 158, 1111, TARE...) hoặc tên hãng..." autocomplete="off" />
+          </div>
+          <div id="passMeta" class="results-meta">30 mã</div>
+        </div>
+      </div>
+      <div id="passGrid" class="card-grid"></div>
+    </section>
+
+    <!-- VIEW 4: 22 ERROR CODES -->
+    <section id="view-errors" class="view-panel" aria-label="Bảng 22 mã lỗi hiệu chuẩn và cách xử lý">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="errSearch" class="search-input" type="search" placeholder="Nhập mã lỗi hiện trên màn hình cân (VD: Err 01, Err 03, OL, Lo, CAL E, AdC, UNST)..." autocomplete="off" />
+          </div>
+          <div id="errMeta" class="results-meta">22 mã lỗi</div>
+        </div>
+      </div>
+      <div id="errGrid" class="card-grid"></div>
+    </section>
+
+    <!-- VIEW 5: CHINESE KEYPAD & GLOSSARY -->
+    <section id="view-chinese" class="view-panel" aria-label="Từ điển phím tiếng Trung và thuật ngữ đo lường">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="cnSearch" class="search-input" type="search" placeholder="Tìm phím tiếng Trung (去皮, 置零, 标定...), tiếng Việt (trừ bì, hiệu chuẩn) hoặc tiếng Anh (TARE, SPAN)..." autocomplete="off" />
+          </div>
+        </div>
+      </div>
+      <h2 class="section-heading">18 Phím Tiếng Trung Thường Gặp Trên Cân Nội Địa</h2>
+      <div id="cnGrid" class="cn-grid"></div>
+      <h2 class="section-heading">28 Thuật Ngữ Kỹ Thuật Hiệu Chuẩn (EN — VN)</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Thuật ngữ / Ký hiệu</th>
+              <th>Tiếng Anh đầy đủ</th>
+              <th>Ý nghĩa &amp; Ứng dụng thực tế</th>
+            </tr>
+          </thead>
+          <tbody id="glossaryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 6: OIML WEIGHT CALCULATOR -->
+    <section id="view-oiml" class="view-panel" aria-label="Công cụ tính quả cân chuẩn OIML R76 / R111">
+      <div class="calc-layout">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:16px;">Tính Quả Cân Chuẩn OIML &amp; Điểm Kiểm Định</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">
+            Nhập mức cân lớn nhất (Max) và bước nhảy (d) để hệ thống đề xuất cấp chính xác quả chuẩn OIML, tải Span khuyến nghị, tải góc lệch tâm (1/3 Max) và sai số cho phép sơ bộ theo OIML R76.
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="calcMax">Mức cân lớn nhất (Capacity / Max)</label>
+            <div class="input-row">
+              <input id="calcMax" type="number" step="any" min="0.001" value="150" />
+              <select id="calcMaxUnit" class="select-ctrl">
+                <option value="g">g</option>
+                <option value="kg" selected>kg</option>
+                <option value="t">tấn (t)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="calcD">Bước nhảy / Độ đọc (Readability d / e)</label>
+            <div class="input-row">
+              <input id="calcD" type="number" step="any" min="0.00001" value="20" />
+              <select id="calcDUnit" class="select-ctrl">
+                <option value="mg">mg</option>
+                <option value="g" selected>g</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="calcType">Nhóm cân thực tế</label>
+            <select id="calcType" class="select-ctrl" style="width:100%;">
+              <option value="auto">Tự động nhận diện theo độ phân giải (Max / d)</option>
+              <option value="class1">Cân phân tích / Vi lượng (Class I — 0.1mg / 0.01mg)</option>
+              <option value="class2">Cân kỹ thuật / Phòng lab (Class II — 1mg / 0.01g)</option>
+              <option value="bench">Cân bàn / Cân sàn / Cân tính giá (Class III)</option>
+              <option value="truck">Cân ô tô / Trạm cân xe tải (20t – 120t)</option>
+              <option value="crane">Cân treo điện tử (1t – 50t)</option>
+            </select>
+          </div>
+
+          <div class="filter-pills" style="margin-top:4px;">
+            <button class="pill calc-preset" data-max="220" data-mu="g" data-d="0.1" data-du="mg" type="button">Lab 220g / 0.1mg</button>
+            <button class="pill calc-preset" data-max="3000" data-mu="g" data-d="0.01" data-du="g" type="button">KT 3kg / 0.01g</button>
+            <button class="pill calc-preset" data-max="30" data-mu="kg" data-d="5" data-du="g" type="button">Bán lẻ 30kg / 5g</button>
+            <button class="pill calc-preset" data-max="150" data-mu="kg" data-d="20" data-du="g" type="button">Sàn 150kg / 20g</button>
+            <button class="pill calc-preset" data-max="80" data-mu="t" data-d="10" data-du="kg" type="button">Ô tô 80t / 10kg</button>
+          </div>
+        </div>
+
+        <div class="card" id="calcOutput">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <h2 class="section-heading">Bảng Tra Nhanh Quy Chuẩn Chọn Quả Cân OIML (E2 / F1 / F2 / M1)</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Loại cân</th>
+              <th>Cấp quả chuẩn OIML</th>
+              <th>Tải chuẩn khuyến nghị</th>
+              <th>Lưu ý hiện trường</th>
+            </tr>
+          </thead>
+          <tbody id="oimlTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-nav" aria-label="Điều hướng di động">
+    <button class="mobile-tab active" data-tab="models" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Model</span>
+    </button>
+    <button class="mobile-tab" data-tab="sops" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>315 SOP</span>
+    </button>
+    <button class="mobile-tab" data-tab="passcodes" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Passcode</span>
+    </button>
+    <button class="mobile-tab" data-tab="errors" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      <span>Mã lỗi</span>
+    </button>
+    <button class="mobile-tab" data-tab="chinese" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+      <span>Phím TQ</span>
+    </button>
+    <button class="mobile-tab" data-tab="oiml" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M4 17h16"/><circle cx="12" cy="7" r="2"/></svg>
+      <span>OIML</span>
+    </button>
+  </nav>
+
+  <input id="photoUploadInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./simulator.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
